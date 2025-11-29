@@ -22,6 +22,13 @@
 
 % If accepted, instead use the following line for the camera-ready submission:
 \usepackage[accepted]{icml2019}
+\setcitestyle{numbers,square}
+\hypersetup{
+  colorlinks=true,
+%   linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue
+}
 
 % Global figure controls
 \newcommand{\reportfigwidth}{0.9\columnwidth}
@@ -46,7 +53,7 @@
 \begin{document}
 
 \twocolumn[
-\icmltitle{CS592-2025F: Final Project Report \\
+\icmltitle{CS592-2025F: Final Project Report \texorpdfstring{\\}{ }%
     ``ClimateToText: Aligning Climate Data and Text Space for Explainability''}
 
 % 저자 정보 수동 구성 (숫자 각주 제거)
@@ -75,10 +82,10 @@
 \section{Introduction}
 
 \subsection{Motivation}
-Rapid climate change has led to increasingly erratic weather patterns, resulting in extreme events such as heavy rains and severe droughts that inflict significant damage on society and the global economy (addressing UN SDG 13: Climate Action). To mitigate these risks, AI foundation models like Microsoft Aurora and NeuralGCM have revolutionized weather forecasting by learning from massive global datasets (e.g., ERA5). These models achieve state-of-the-art performance in calculating future atmospheric states.
+Rapid climate change has led to increasingly erratic weather patterns, resulting in extreme events such as heavy rains and severe droughts that inflict significant damage on society and the global economy (addressing UN SDG 13: Climate Action). To mitigate these risks, AI foundation models like Microsoft Aurora and NeuralGCM \cite{nguyen2024aurora,neuralgcm} have revolutionized weather forecasting by learning from massive global datasets (e.g., ERA5). These models achieve state-of-the-art performance in calculating future atmospheric states.
 
 \subsection{Problem Definition}
-Despite their numerical accuracy, these forecasting models operate as ``Black Boxes.'' They predict numerical probabilities effectively but lack the capability to generate natural language explanations, failing to explain why a specific weather event is occurring. Furthermore, applying generic Vision-Language Models (VLMs) like LLaVA to climate data often leads to ``visual hallucinations'' (e.g., misidentifying a wind speed heatmap as cloud patterns) due to a lack of domain knowledge. Existing benchmarks like WeatherQA also suffer from semantic ambiguity; they utilize shared encoders that process vastly different variable maps (e.g., Dew Point vs. Heat Energy) without distinguishing their types, leading to inaccurate interpretations of identical visual features like green shading.
+Despite their numerical accuracy, these forecasting models operate as ``Black Boxes.'' They predict numerical probabilities effectively but lack the capability to generate natural language explanations, failing to explain why a specific weather event is occurring. Furthermore, applying generic Vision-Language Models (VLMs) like LLaVA to climate data often leads to ``visual hallucinations'' (e.g., misidentifying a wind speed heatmap as cloud patterns) due to a lack of domain knowledge \cite{climateiqa}. Existing benchmarks like WeatherQA \cite{weatherqa} also suffer from semantic ambiguity; they utilize shared encoders that process vastly different variable maps (e.g., Dew Point vs. Heat Energy) without distinguishing their types, leading to inaccurate interpretations of identical visual features like green shading.
 
 % Figure 1 위치: Introduction 내 1.3 Contribution 직전
 \begin{figure*}[ht]
@@ -118,7 +125,7 @@ In this study, we propose a \textbf{Regularized Image Autoencoder} designed to e
 
 \begin{enumerate}
     \item \textbf{Pre-trained Classifier:} To guide the encoder in capturing semantic information, we integrate a pre-trained classifier into the architecture. This classifier is trained on labeled meteorological image data to identify 20 distinct image types (e.g., \textit{bigsfc}, \textit{shr6}, \textit{mcon}). A key advantage of this module is its ability to automatically discern image categories solely from visual features, thereby eliminating the need for explicit labels during the inference phase. By simplifying the input requirements, the classifier not only streamlines the overall workflow but also provides a robust supervisory signal during the training of the autoencoder, ensuring that the latent representation retains discriminative features necessary for identifying the specific meteorological variable depicted in the input image.
-    \item \textbf{Image Encoder Backbone:} The encoder serves as the core feature extractor, compressing high-dimensional input images into a compact latent representation. While we explored multiple backbones, including pre-trained foundation models such as ResNet-50 and CLIP, we employed a \textbf{Patch-masked PerceiverIO} as the novel backbone. This architecture is specifically designed to dynamically process various resolutions, utilizing a cross-attention mechanism to map variable-length input patches—such as those from high-resolution weather charts—into a fixed-size latent array.
+    \item \textbf{Image Encoder Backbone:} The encoder serves as the core feature extractor, compressing high-dimensional input images into a compact latent representation. While we explored multiple backbones, including pre-trained foundation models such as ResNet-50 and CLIP \cite{he2016resnet,radford2021clip}, we employed a \textbf{Patch-masked PerceiverIO} \cite{jaegle2021perceiverio} as the novel backbone. This architecture is specifically designed to dynamically process various resolutions, utilizing a cross-attention mechanism to map variable-length input patches—such as those from high-resolution weather charts—into a fixed-size latent array.
     \item \textbf{Image Decoder:} The decoder is responsible for reconstructing the original image from the latent vectors generated by the encoder. We intentionally employ a lightweight architecture for the decoder that is significantly simpler than the encoder. This design choice allows the encoder to efficiently compress all essential information—ranging from global context to fine-grained details—into the latent representation. Consequently, the decoder focuses solely on mapping these rich latents back to the pixel space, ensuring high-fidelity reconstruction where critical visual elements, such as isobars and wind barbs, are accurately restored.
     \item \textbf{Regularization via Multi-Task Learning:} A key feature of our model is its regularization strategy. We attach a classifier that predicts the image type using a single vector (Pooled Latent) obtained by average pooling the encoder's latent vectors. The total loss function ($L_{total}$) during training is defined as the weighted sum of the \textbf{Reconstruction Loss} ($L_{recon}$) and the \textbf{Classification Loss} ($L_{cls}$):
     \begin{equation}
@@ -155,7 +162,7 @@ The newly proposed architecture is a \textbf{Patch-masked PerceiverIO Encoder} (
 \end{enumerate}
 \subsection{Stage 2: Reasoning-Enhanced Image-Text Alignment}
 
-The second stage of ClimateToText aligns the climate-specific visual representations produced by the Stage 1 encoder with a large language model, so that the system can generate mesoscale discussion–style summaries directly from diagnostic weather images. Rather than training a vision–language model from scratch, we treat Stage 1 as a specialized vision backbone and adapt a pre-trained decoder-only LLM, Mistral-7B, using multi-task learning and lightweight parameter-efficient fine-tuning.
+The second stage of ClimateToText aligns the climate-specific visual representations produced by the Stage 1 encoder with a large language model, so that the system can generate mesoscale discussion–style summaries directly from diagnostic weather images. Rather than training a vision–language model from scratch, we treat Stage 1 as a specialized vision backbone and adapt a pre-trained decoder-only LLM, Mistral-7B \cite{mistral7b}, using multi-task learning and lightweight parameter-efficient fine-tuning.
 
 \subsubsection{Model architecture}
 
@@ -176,7 +183,7 @@ where $\sigma$ is a nonlinear activation (GELU). This conditional vector is resh
     \tilde{\mathbf{X}} = [\mathbf{P}; \mathbf{E}(\text{prompt tokens})],
 \end{equation}
 and passed through the LLM in causal language-modeling mode.
-To keep Stage 2 training feasible on a single RTX 4090, we apply LoRA to a subset of attention and feed-forward layers in Mistral-7B and freeze all other weights. Thus, the trainable parameters in Stage 2 are limited to: (1) the prefix projection network, (2) the class embedding table, and (3) low-rank LoRA adapters inside the LLM. An overview of this architecture, including prefix-token transformation and LoRA-based adaptation, is shown in Figure \ref{fig:stage2_arch}.
+To keep Stage 2 training feasible on a single RTX 4090, we apply LoRA \cite{hu2021lora} to a subset of attention and feed-forward layers in Mistral-7B and freeze all other weights. Thus, the trainable parameters in Stage 2 are limited to: (1) the prefix projection network, (2) the class embedding table, and (3) low-rank LoRA adapters inside the LLM. An overview of this architecture, including prefix-token transformation and LoRA-based adaptation, is shown in Figure \ref{fig:stage2_arch}.
 
 \subsubsection{Task design and multi-task objective}
 
@@ -272,7 +279,7 @@ To validate the efficacy of the Multi-Task Learning (MTL) strategy, we analyzed 
 % Figure 7 위치
 \begin{figure*}[ht]
     \centering
-    \reportfig[width=0.9\textwidth,trim=10pt 220pt 10pt 10pt]{7}
+    \reportfig[width=0.8\textwidth,trim=10pt 220pt 10pt 10pt]{7}
     \caption{\textbf{Performance Comparison: Single Image Type.} Reconstruction loss, SSIM, and PSNR all show no meaningful difference between training with the auxiliary classifier and without it.}
     \label{fig:loss_curves}
 \end{figure*}
@@ -281,32 +288,34 @@ To validate the efficacy of the Multi-Task Learning (MTL) strategy, we analyzed 
 \begin{figure*}[ht]
     \centering
     \reportfig[width=0.9\textwidth,trim=10pt 220pt 10pt 10pt]{8}
-    \caption{\textbf{Performance Comparison: Multiple Image Types.} Reconstruction loss is lower with classification than without; SSIM is higher with classification; PSNR is slightly lower with classification.}
+    \caption{\textbf{Performance Comparison: Multiple Image Types.} Reconstruction loss is lower with classification than without; SSIM and PSNR are higher with classification.}
     \label{fig:loss_curves_three_types}
 \end{figure*}
 
-\textbf{Analysis of Training Dynamics:} Figure \ref{fig:loss_curves} and \ref{fig:loss_curves_three_types} illustrates the loss curves for both total loss and reconstruction loss. The MTL model (dashed line) demonstrates a more stable and faster convergence compared to the reconstruction-only baseline (solid line).
+\textbf{Analysis of Training Dynamics:} Figures \ref{fig:loss_curves} and \ref{fig:loss_curves_three_types} illustrate the reconstruction loss, SSIM, and PSNR metrics across different training scenarios. In the single-image type scenario (Figure \ref{fig:loss_curves}), we observed that the performance remains comparable regardless of the inclusion of the auxiliary classification loss; both the reconstruction-only and MTL models achieve similar convergence and quality.
 
-Notably, in the mixed-dataset scenario (Figure \ref{fig:loss_curves_three_types}), the auxiliary task provides explicit domain guidance, preventing the encoder from oscillating between diverse image types (e.g., mcon vs. ttd) and accelerating the optimization of the reconstruction objective.
-
+However, a significant divergence appears in the mixed-dataset scenario (Figure \ref{fig:loss_curves_three_types}). Here, the MTL model demonstrates superior performance, characterized by faster convergence in reconstruction loss and higher final SSIM and PSNR values compared to the reconstruction-only baseline. This suggests that while a simple reconstruction objective suffices for homogeneous data, the auxiliary classification task becomes critical when handling heterogeneous data. It provides explicit domain guidance that helps the encoder disentangle diverse visual patterns, thereby accelerating optimization and improving reconstruction fidelity.
 
 \subsubsection{Performance Comparison of Image Backbones}
 We quantitatively compared the reconstruction quality of our proposed Patch-masked PerceiverIO against a standard ResNet-50 baseline to verify its capability in handling high-frequency meteorological details.
 
-% Figure 9 위치
-\begin{figure}[ht]
-    \centering
-    \reportfig[width=0.9\columnwidth,trim=10pt 5pt 320pt 5pt]{9}
-    \caption{\textbf{Reconstruction Results.} Visual comparison across Ground Truth, ResNet-50, Masked PerceiverIO (ours), and CLIP.}
-    \label{fig:backbone_comp}
-\end{figure}
+
 
 \textbf{Quantitative Results (Figure \ref{fig:backbone_comp}):}
 \begin{itemize}
     \item \textbf{ResNet-50:} Pre-trained on ImageNet, this model achieved a PSNR of 24.51 dB and an SSIM of 0.7812. While decent, it struggled with fine-grained details like text and wind barbs.
     \item \textbf{PerceiverIO (Ours):} Our model significantly outperformed the baseline, achieving a PSNR of 32.70 dB and an SSIM of 0.9479. The reconstruction loss ($L1$) was reduced to 0.0390.
-    \item \textbf{CLIP:} SoTA model achieved the best results.
+    \item \textbf{CLIP \cite{radford2021clip}:} SoTA model achieved the best results.
 \end{itemize}
+
+% Figure 9 위치
+\begin{figure}[ht]
+    \centering
+    \reportfig[width=0.8\columnwidth,trim=10pt 5pt 320pt 5pt]{9}
+    \caption{\textbf{Reconstruction Results.} Visual comparison across Ground Truth, ResNet-50, Masked PerceiverIO (ours), and CLIP.}
+    \label{fig:backbone_comp}
+\end{figure}
+
 
 \textbf{Discussion:} The superior performance of PerceiverIO is attributed to its cross-attention mechanism, which preserves global context and high-frequency spatial details better than the pooling layers of CNNs. This result validates that our architecture is better suited for the specialized domain of meteorological charts, where precise reconstruction of lines and symbols is critical.
 
@@ -316,7 +325,7 @@ Finally, we evaluated whether the encoder learns structural context or merely me
 % Figure 10 위치
 \begin{figure}[ht]
     \centering
-    \reportfig[width=\columnwidth,trim=10pt 5pt 120pt 5pt]{10}
+    \reportfig[width=0.8\columnwidth,trim=10pt 5pt 120pt 5pt]{10}
     \caption{\textbf{Cosine similarity under noise.} PerceiverIO (Red) maintains high similarity even with increasing noise.}
     \label{fig:noise_robustness}
 \end{figure}
@@ -331,7 +340,7 @@ The figure expresses the cosine similarity between the latents of clean and nois
 
 
 \textbf{Qualitative Reconstruction under Noise (Figure \ref{fig:noisy_recon}):}
-Figure 11 visualizes the reconstruction results under noise ($\sigma=0.4$). Even when the input is heavily corrupted (left), our model successfully reconstructs the underlying meteorological structures, such as isobars and fronts (right). This confirms that the masked autoencoding objective compels the model to learn the ``grammar'' of weather maps, allowing it to infer and restore structure from noisy or incomplete data, which is a key property for reliable downstream reasoning.
+Figure 11 visualizes the reconstruction results under noise ($\sigma=0, 0.1, 0.2, 0.4$). Even when the input is heavily corrupted (left), our model successfully reconstructs the underlying meteorological structures, such as isobars and fronts (right). This confirms that the masked autoencoding objective compels the model to learn the ``grammar'' of weather maps, allowing it to infer and restore structure from noisy or incomplete data, which is a key property for reliable downstream reasoning.
 
 % Figure 11 위치
 \begin{figure*}[ht]
@@ -379,7 +388,7 @@ We compare four models: \textbf{Pretrained Mistral-7B} (text-only), \textbf{Dire
 \textbf{All models are asked to generate an MD-style global summary} given a diagnostic image and its variable type. For each case, we compare their outputs against the expert mesoscale discussion from WeatherQA.
 
 \textbf{Case study example (Figure \ref{fig:qual_case}):}
-Figure 13 shows one representative example from the evaluation set. The input is a single diagnostic weather map (one of the many variable types in the dataset), paired with its corresponding expert-written mesoscale discussion. In this case, the ground-truth summary describes a conditional severe-weather scenario characterized by:
+Figure \ref{fig:qual_case} shows one representative example from the evaluation set. The input is a single diagnostic weather map (one of the many variable types in the dataset), paired with its corresponding expert-written mesoscale discussion. In this case, the ground-truth summary describes a conditional severe-weather scenario characterized by:
 \begin{itemize}
     \item \textbf{Pretrained Mistral-7B:} Produces an interpretation that is largely unrelated to the true situation, referencing synoptic features and geographic regions that do not exist in the diagnostic map. Because the model lacks visual grounding and any domain-specific adaptation, the output tends to drift into plausible but incorrect narratives, illustrating the limitations of directly applying a generic LLM to meteorological interpretation.
     \item \textbf{Direct Image-to-Summary:} Shows improved stylistic fidelity. It uses professional meteorological terminology and generally follows the format of an MD-style discussion. However, several details such as specific watch numbers or precise geographic regions are not supported by the input image. This reflects a form of style-mimicking hallucination, where the model reproduces typical mesoscale-discussion phrasing without consistently grounding its statements in the diagnostic field.
@@ -470,7 +479,7 @@ Based on the achievements of this study, we propose the following directions for
 \end{itemize}
 
 \bibliography{example_paper}
-\bibliographystyle{icml2019}
+\bibliographystyle{unsrtnat}
 
 \clearpage
 \appendix
