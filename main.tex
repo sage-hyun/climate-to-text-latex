@@ -46,7 +46,8 @@
 \begin{document}
 
 \twocolumn[
-\icmltitle{ClimateToText: Aligning Climate Data and Text Space for Explainability}
+\icmltitle{CS592-2025F: Final Project Report \\
+    ``ClimateToText: Aligning Climate Data and Text Space for Explainability''}
 
 % 저자 정보 수동 구성 (숫자 각주 제거)
 \begin{icmlauthorlist}
@@ -91,9 +92,9 @@ Despite their numerical accuracy, these forecasting models operate as ``Black Bo
 In this work, we present ClimateToText (CTT), a framework designed to interpret meteorological data by bridging the gap between meteorological images and natural language explanations, the overall architecture of which is illustrated in Figure \ref{fig:overall_architecture}. We explore the feasibility of extracting explicit reasoning directly from images through the following contributions:
 
 \begin{itemize}
-    \item \textbf{LLM-driven Data Augmentation:} We address the limitation of existing benchmarks where a single summary is reused across multiple image types, lacking specific visual grounding. We employed an LLM-driven data augmentation strategy using the Gemini API to generate structured, intermediate reasoning captions. This creates a logical bridge between raw visual patterns and high-level expert summaries, enabling the model to learn explicit causal relationships rather than simple text matching.
     \item \textbf{Variable-Aware Vision Encoder (Stage 1):} We tackle the issue of semantic ambiguity, where different weather variables share identical visual features. We implemented a Regularized Image AutoEncoder trained with Multi-Task Learning (MTL). By optimizing for both image reconstruction and variable classification, we encourage the encoder to distinguish the physical context of each map, resulting in discriminative visual representations.
     \item \textbf{Reasoning-Enhanced Image-Text Alignment (Stage 2):} We leverage Mistral-7B as a foundation model to generate weather summaries. To mitigate hallucinations, we adopted a Summary-Centric Multi-Task Learning strategy. This method incorporates auxiliary tasks—such as describing visual elements and linking them to the summary—to better ground the language model in the input image data.
+    \item \textbf{LLM-driven Data Augmentation:} We address the limitation of existing benchmarks where a single summary is reused across multiple image types, lacking specific visual grounding. We employed an LLM-driven data augmentation strategy using the Gemini API to generate structured, intermediate reasoning captions. This creates a logical bridge between raw visual patterns and high-level expert summaries, enabling the model to learn explicit causal relationships rather than simple text matching.
     \item \textbf{Application via Interactive Agent:} We developed a proof-of-concept interactive agent using the Model Context Protocol (MCP). By integrating our model with on-demand satellite imagery (e.g., MODIS), we demonstrate the potential for extending this static analysis framework to real-world climate monitoring tasks.
 \end{itemize}
 
@@ -103,7 +104,7 @@ In this work, we present ClimateToText (CTT), a framework designed to interpret 
 
 \subsubsection{Regularized Image AutoEncoder}
 
-% Figure 2 위치: Stage 1 설명 근처
+% Figure 2
 \begin{figure}[ht]
     \centering
     \reportfig[width=\columnwidth,trim=10pt 5pt 210pt 5pt]{2}
@@ -111,30 +112,24 @@ In this work, we present ClimateToText (CTT), a framework designed to interpret 
     \label{fig:stage1_arch}
 \end{figure}
 
-In this study, we propose a Regularized Image Autoencoder designed to efficiently compress meteorological images from diverse domains while preserving semantic features and maintaining high reconstruction quality. The overall model consists of a Pre-trained Classifier, an Image Encoder Backbone, and an Image Decoder, optimized simultaneously through Multi-Task Learning to balance image reconstruction and type classification (Figure \ref{fig:stage1_arch}).
+In this study, we propose a \textbf{Regularized Image Autoencoder} designed to efficiently compress meteorological images from diverse domains while preserving semantic features and maintaining high reconstruction quality. The overall model consists of a \textbf{Pre-trained Classifier}, an \textbf{Image Encoder Backbone}, and an \textbf{Image Decoder}, optimized simultaneously through Multi-Task Learning to balance image reconstruction and type classification (Figure \ref{fig:stage1_arch}).
 
-\textbf{Novelty:} Unlike standard autoencoders that focus solely on pixel reconstruction, we introduce a Multi-Task Learning (MTL) objective. The encoder simultaneously optimizes for image reconstruction and meteorological type classification. This forces the model to learn the semantic context of the specific variable.
+\textbf{Novelty:} Unlike standard autoencoders that focus solely on pixel reconstruction, we introduce a \textbf{Multi-Task Learning (MTL)} objective. The encoder simultaneously optimizes for image reconstruction and meteorological type classification. This forces the model to learn the \textit{semantic context} of the specific variable.
 
-\paragraph{1. Pre-trained Classifier}
-To guide the encoder in capturing semantic information, we integrate a Pre-trained Classifier into the architecture. This classifier is trained on labeled meteorological image data to identify 20 distinct image types (e.g., bigsfc, shr6, mcon). A key advantage of this module is its ability to automatically discern image categories solely from visual features, thereby eliminating the need for explicit labels during the inference phase. By simplifying the input requirements, the classifier not only streamlines the overall workflow but also provides a robust supervisory signal during the training of the autoencoder, ensuring that the latent representation retains discriminative features necessary for identifying the specific meteorological variable depicted in the input image.
-
-\paragraph{2. Image Encoder Backbone}
-The encoder serves as the core feature extractor, compressing high-dimensional input images into a compact latent representation. While we explored multiple backbones, including pre-trained foundation models such as ResNet-50 and CLIP, we employed a Patch-masked PerceiverIO as the novel backbone. This architecture is specifically designed to dynamically process various resolutions, utilizing a cross-attention mechanism to map variable-length input patches—such as those from high-resolution weather charts—into a fixed-size latent array.
-
-\paragraph{3. Image Decoder}
-The decoder is responsible for reconstructing the original image from the latent vectors generated by the encoder. We intentionally employ a lightweight architecture for the decoder that is significantly simpler than the encoder. This design choice allows the encoder to efficiently compress all essential information—ranging from global context to fine-grained details—into the latent representation. Consequently, the decoder focuses solely on mapping these rich latents back to the pixel space, ensuring high-fidelity reconstruction where critical visual elements, such as isobars and wind barbs, are accurately restored.
-
-\paragraph{4. Regularization via Multi-Task Learning}
-A key feature of our model is its Regularization strategy. We attach a Classifier that predicts the image type using a single vector (Pooled Latent) obtained by Average Pooling the encoder's latent vectors.
-The total loss function ($L_{total}$) during training is defined as the weighted sum of the Reconstruction Loss ($L_{recon}$) and the Classification Loss ($L_{cls}$):
-\begin{equation}
-    L_{total} = L_{recon} + w_{cls} \cdot L_{cls}
-\end{equation}
-Here, $L_{recon}$ minimizes the pixel-level difference between the reconstructed and original images to induce the preservation of visual information, while $L_{cls}$ forces the latent space to clearly distinguish semantic categories of the images. This structure prevents the encoder from merely memorizing the images and facilitates the simultaneous learning of structural features and semantic contexts of the meteorological data.
+\begin{enumerate}
+    \item \textbf{Pre-trained Classifier:} To guide the encoder in capturing semantic information, we integrate a pre-trained classifier into the architecture. This classifier is trained on labeled meteorological image data to identify 20 distinct image types (e.g., \textit{bigsfc}, \textit{shr6}, \textit{mcon}). A key advantage of this module is its ability to automatically discern image categories solely from visual features, thereby eliminating the need for explicit labels during the inference phase. By simplifying the input requirements, the classifier not only streamlines the overall workflow but also provides a robust supervisory signal during the training of the autoencoder, ensuring that the latent representation retains discriminative features necessary for identifying the specific meteorological variable depicted in the input image.
+    \item \textbf{Image Encoder Backbone:} The encoder serves as the core feature extractor, compressing high-dimensional input images into a compact latent representation. While we explored multiple backbones, including pre-trained foundation models such as ResNet-50 and CLIP, we employed a \textbf{Patch-masked PerceiverIO} as the novel backbone. This architecture is specifically designed to dynamically process various resolutions, utilizing a cross-attention mechanism to map variable-length input patches—such as those from high-resolution weather charts—into a fixed-size latent array.
+    \item \textbf{Image Decoder:} The decoder is responsible for reconstructing the original image from the latent vectors generated by the encoder. We intentionally employ a lightweight architecture for the decoder that is significantly simpler than the encoder. This design choice allows the encoder to efficiently compress all essential information—ranging from global context to fine-grained details—into the latent representation. Consequently, the decoder focuses solely on mapping these rich latents back to the pixel space, ensuring high-fidelity reconstruction where critical visual elements, such as isobars and wind barbs, are accurately restored.
+    \item \textbf{Regularization via Multi-Task Learning:} A key feature of our model is its regularization strategy. We attach a classifier that predicts the image type using a single vector (Pooled Latent) obtained by average pooling the encoder's latent vectors. The total loss function ($L_{total}$) during training is defined as the weighted sum of the \textbf{Reconstruction Loss} ($L_{recon}$) and the \textbf{Classification Loss} ($L_{cls}$):
+    \begin{equation}
+        L_{total} = L_{recon} + w_{cls} \cdot L_{cls}
+    \end{equation}
+    Here, $L_{recon}$ minimizes the pixel-level difference between the reconstructed and original images to induce the preservation of visual information, while $L_{cls}$ forces the latent space to clearly distinguish semantic categories of the images. This structure prevents the encoder from merely memorizing the images and facilitates the simultaneous learning of structural features and semantic contexts of the meteorological data.
+\end{enumerate}
 
 \subsubsection{Patch-masked PerceiverIO Encoder}
 
-% Figure 3 위치: PerceiverIO 설명 근처
+% Figure 3
 \begin{figure}[ht]
     \centering
     \reportfig[width=0.7\columnwidth,trim=10pt 20pt 430pt 5pt]{3}
@@ -142,30 +137,22 @@ Here, $L_{recon}$ minimizes the pixel-level difference between the reconstructed
     \label{fig:perceiver_arch}
 \end{figure}
 
-The newly proposed architecture is a Patch-masked PerceiverIO Encoder (Figure \ref{fig:perceiver_arch}), designed to efficiently process high-resolution meteorological images and learn robust latent representations for downstream tasks such as image reconstruction and classification. By integrating a random patch masking strategy with a Perceiver-based encoder, the model learns to infer missing visual information, thereby capturing global context and structural dependencies rather than relying on local pixel memorization.
+The newly proposed architecture is a \textbf{Patch-masked PerceiverIO Encoder} (Figure \ref{fig:perceiver_arch}), designed to efficiently process high-resolution meteorological images and learn robust latent representations for downstream tasks such as image reconstruction and classification. By integrating a random patch masking strategy with a Perceiver-based encoder, the model learns to infer missing visual information, thereby capturing global context and structural dependencies rather than relying on local pixel memorization.
 
-\textbf{Novelty:} The integration of a random patch masking mechanism directly into the PerceiverIO framework forces the model to perform ``visual inference'' on missing regions. This approach, combined with task-specific conditioning (Task Descriptor), enables the encoder to learn a domain-agnostic and semantically rich latent space from diverse meteorological datasets (e.g., satellite imagery, weather charts) with high data efficiency.
+\textbf{Novelty:} The integration of a random patch masking mechanism directly into the PerceiverIO framework forces the model to perform ``\textit{visual inference}'' on missing regions. This approach, combined with task-specific conditioning (\textbf{Task Descriptor}), enables the encoder to learn a domain-agnostic and semantically rich latent space from diverse meteorological datasets (e.g., \textit{satellite imagery}, \textit{weather charts}) with high data efficiency.
 
-\paragraph{1. Image Patching \& Masking}
-The input image is first divided into a grid of fixed-size patches (e.g., $16 \times 16$). Before encoding, a significant portion of these patches (e.g., 75\%) is randomly masked out. This process transforms the input from a complete image into a sparse sequence of visual tokens. By removing a large portion of the visual data, the model is compelled to understand the underlying structure and relationships between the remaining visible patches to reconstruct the full image, preventing overfitting and encouraging the learning of robust features.
-
-\paragraph{2. Learnable Latent Query Array}
-Unlike standard Vision Transformers (ViT) that process all input tokens through deep layers, this architecture utilizes a fixed set of Learnable Latent Queries (e.g., $L=256$). These latent vectors serve as a ``bottleneck'' or a summary of the input information. Regardless of the input image resolution or the number of patches, the size of this latent array remains constant, decoupling the computational complexity of the deep processing layers from the input size. This design is crucial for handling high-resolution meteorological data efficiently.
-
-\paragraph{3. Cross-Attention (XATTN)}
-The core mechanism for information extraction is the Cross-Attention layer. The Learnable Latent Queries act as the Query ($Q$), while the sparse sequence of visible image patches acts as the Key ($K$) and Value ($V$). Through this mechanism, the latent queries ``scan'' the visible patches and aggregate the most relevant information into the compact latent space. This step effectively compresses the high-dimensional input data into a dense, fixed-size representation.
-
-\paragraph{4. Image Type Embedding (Task Descriptor)}
-To support Multi-Task Learning across diverse weather data types (e.g., mcon, ttd, satellite), a learnable Image Type Embedding is introduced. This embedding vector, corresponding to the specific category of the input image, is injected into the latent space (e.g., via addition or concatenation) before or during the encoding process. This ``Task Descriptor'' provides the model with explicit context about the domain of the input image, guiding the encoder to focus on relevant features specific to that meteorological variable.
-
-\paragraph{5. Perceiver Blocks (Self-Attention + MoE)}
-The aggregated information in the latent array is then processed through a series of Perceiver Blocks. Each block consists of a Self-Attention layer and a Mixture-of-Experts (MoE) layer.
-\textit{Self-Attention:} Allows the latent vectors to interact with each other, integrating information from different parts of the image to build a global understanding.
-\textit{Mixture-of-Experts (MoE):} Replaces the standard Feed-Forward Network (FFN). It consists of multiple ``expert'' neural networks and a router that dynamically assigns tokens to the most relevant experts. This structure increases the model's capacity and allows it to specialize in processing different types of features without a proportional increase in computational cost during inference.
-
-\paragraph{6. Latent Representation}
-The final output of the encoder is a sequence of refined Latent Vectors. These vectors contain a highly compressed, context-aware, and semantically rich representation of the input image. This latent representation serves as the input for the subsequent decoder (for reconstruction) and the classifier (for type prediction), facilitating the multi-task learning objective.
-
+\begin{enumerate}
+    \item \textbf{Image Patching \& Masking:} The input image is first divided into a grid of fixed-size patches (e.g., $16 \times 16$). Before encoding, a significant portion of these patches (e.g., 75\%) is randomly masked out. This process transforms the input from a complete image into a sparse sequence of visual tokens. By removing a large portion of the visual data, the model is compelled to understand the underlying structure and relationships between the remaining visible patches to reconstruct the full image, preventing overfitting and encouraging the learning of robust features.
+    \item \textbf{Learnable Latent Query Array:} Unlike standard Vision Transformers (ViT) that process all input tokens through deep layers, this architecture utilizes a fixed set of \textbf{Learnable Latent Queries} (e.g., $L=256$). These latent vectors serve as a ``bottleneck'' or a summary of the input information. Regardless of the input image resolution or the number of patches, the size of this latent array remains constant, decoupling the computational complexity of the deep processing layers from the input size. This design is crucial for handling high-resolution meteorological data efficiently.
+    \item \textbf{Cross-Attention (XATTN):} The core mechanism for information extraction is the \textbf{Cross-Attention} layer. The Learnable Latent Queries act as the Query ($Q$), while the sparse sequence of visible image patches acts as the Key ($K$) and Value ($V$). Through this mechanism, the latent queries ``scan'' the visible patches and aggregate the most relevant information into the compact latent space. This step effectively compresses the high-dimensional input data into a dense, fixed-size representation.
+    \item \textbf{Image Type Embedding (Task Descriptor):} To support Multi-Task Learning across diverse weather data types (e.g., \textit{mcon}, \textit{ttd}, \textit{satellite}), a learnable \textbf{Image Type Embedding} is introduced. This embedding vector, corresponding to the specific category of the input image, is injected into the latent space (e.g., via addition or concatenation) before or during the encoding process. This ``\textbf{Task Descriptor}'' provides the model with explicit context about the domain of the input image, guiding the encoder to focus on relevant features specific to that meteorological variable.
+    \item \textbf{Perceiver Blocks (Self-Attention + MoE):} The aggregated information in the latent array is then processed through a series of Perceiver Blocks. Each block consists of a Self-Attention layer and a Mixture-of-Experts (MoE) layer.
+\begin{itemize}
+        \item \textbf{Self-Attention:} Allows the latent vectors to interact with each other, integrating information from different parts of the image to build a global understanding.
+        \item \textbf{Mixture-of-Experts (MoE):} Replaces the standard Feed-Forward Network (FFN). It consists of multiple ``expert'' neural networks and a router that dynamically assigns tokens to the most relevant experts. This structure increases the model's capacity and allows it to specialize in processing different types of features without a proportional increase in computational cost during inference.
+    \end{itemize}
+    \item \textbf{Latent Representation:} The final output of the encoder is a sequence of refined \textbf{Latent Vectors}. These vectors contain a highly compressed, context-aware, and semantically rich representation of the input image. This latent representation serves as the input for the subsequent decoder (for reconstruction) and the classifier (for type prediction), facilitating the multi-task learning objective.
+\end{enumerate}
 \subsection{Stage 2: Reasoning-Enhanced Image-Text Alignment}
 
 The second stage of ClimateToText aligns the climate-specific visual representations produced by the Stage 1 encoder with a large language model, so that the system can generate mesoscale discussion–style summaries directly from diagnostic weather images. Rather than training a vision–language model from scratch, we treat Stage 1 as a specialized vision backbone and adapt a pre-trained decoder-only LLM, Mistral-7B, using multi-task learning and lightweight parameter-efficient fine-tuning.
@@ -223,8 +210,11 @@ The three objective formats are visualized in Figure \ref{fig:prompts}, which il
 
 \subsubsection{Training schedule: Summary-centric MTL}
 We compare two multi-task training strategies:
-\textbf{Case 1 – Uniform MTL:} Tasks A, B, and C are sampled with similar probability from a combined DataLoader. All tasks share the same loss, and the model learns a balanced trade-off between captioning, linking, and summary generation.
-\textbf{Case 2 – Summary-centric MTL:} We first perform a short warm-up phase focusing on Tasks A and C, so that the model learns how to ``read'' the diagnostic images and how to articulate the physical reasoning that connects elements to the global forecast. After this warm-up, we increase the sampling probability of Task B and treat Tasks A and C as auxiliary signals. This curriculum concentrates most of the model capacity on the image-to-summary objective while still anchoring it to the reasoning skills acquired in the first phase.
+
+\begin{itemize}
+    \item \textbf{Case 1 – Uniform MTL:} Tasks A, B, and C are sampled with similar probability from a combined DataLoader. All tasks share the same loss, and the model learns a balanced trade-off between captioning, linking, and summary generation.
+    \item \textbf{Case 2 – Summary-centric MTL:} We first perform a short warm-up phase focusing on Tasks A and C, so that the model learns how to ``read'' the diagnostic images and how to articulate the physical reasoning that connects elements to the global forecast. After this warm-up, we increase the sampling probability of Task B and treat Tasks A and C as auxiliary signals. This curriculum concentrates most of the model capacity on the image-to-summary objective while still anchoring it to the reasoning skills acquired in the first phase.
+\end{itemize}
 
 Both strategies are trained using AdamW with a cosine learning-rate schedule and gradient accumulation to stay within 24 GB of GPU memory. Empirically, the summary-centric schedule yields better qualitative grounding and fewer hallucinations in generated summaries than uniform mixing, as discussed in Section 3.4.
 
@@ -234,10 +224,12 @@ Both strategies are trained using AdamW with a cosine learning-rate schedule and
 
 \subsubsection{WeatherQA Dataset}
 We utilized the WeatherQA dataset as our primary source material. This dataset is a large-scale multimodal collection designed for reasoning about severe weather events. It consists of 8,511 samples collected from the NOAA Storm Prediction Center (SPC) archives, spanning from 2014 to 2020. Each sample pairs a set of 20 distinct meteorological ingredient maps (e.g., surface temperature, dew point, wind shear, vorticity) with a corresponding expert-written Mesoscale Discussion (MCD) text.
+
 These MCDs serve as our ``Ground Truth'' global summaries, providing high-level analysis of potential severe weather threats. To ensure a robust evaluation that mirrors real-world forecasting scenarios, we adhered to a chronological data split: data from 2014 to 2019 (approximately 7,331 samples) was allocated for training and validation, while the data from 2020 (approximately 1,180 samples) was strictly reserved for testing.
 
 \subsubsection{Data Augmentation via Synthetic Reasoning}
-A critical limitation of the raw WeatherQA benchmark is the ``one-to-many'' mapping problem. In the original dataset, a single global summary is paired with all 20 different visual maps simultaneously. This creates significant semantic ambiguity for the model, as the same high-level text does not explicitly describe the unique visual features (e.g., specific color gradients or contours) present in each individual map type.
+In the original WeatherQA dataset, a single global summary is paired with all 20 different visual maps simultaneously. This creates significant semantic ambiguity for the model, as the same high-level text does not explicitly describe the unique visual features (e.g., specific color gradients or contours) present in each individual map type.
+
 To bridge this semantic gap, we employed an LLM-driven Data Augmentation strategy. We utilized the Gemini API to generate structured, intermediate captions that serve as a ``reasoning bridge'' between the raw visual inputs and the final expert summary. Unlike standard captioning, we constrained the generation process to strictly follow a four-step logical structure, ensuring the model learns to ground its reasoning in physical evidence:
 \begin{enumerate}
     \item \textbf{Variable Identification:} Explicitly identifies the meteorological variables represented by the Color Fill and Contours (e.g., ``This figure displays surface mixing ratio in green fill and moisture convergence in red contours.'').
@@ -249,6 +241,15 @@ By augmenting the dataset with these structured reasoning chains, we transformed
 
 \subsubsection{Modis Dataset: Dataset Construction for Weather QA Demo Agent}
 
+For the Demo Agent, we curated a secondary dataset fusing MODIS satellite imagery with meteorological observations (Meteostat), comprising over 50,000 samples. The primary goal is to empower the agent with deep meteorological reasoning capabilities. A single sample includes (RGB image, LST image, metadata, question, CoT, and answer).
+
+\begin{enumerate}
+    \item \textbf{Ground Truth Acquisition (COCO-Based Class Balancing):} To address the severe class imbalance in real-world weather data, we prioritized categorical diversity over spatial uniformity using Meteostat data. We implemented a stratified sampling strategy based on COCO weather codes, deliberately under-sampling common clear-sky conditions and over-sampling rare events like ``Fog'' or ``Thunderstorm.''
+    \item \textbf{Satellite Imagery Integration (Random Crop \& Scale Alignment):} We aligned MODIS RGB and LST imagery from Google Earth Engine with ground station data, leveraging the fixed local overpass times of Terra and Aqua satellites. A key contribution to robustness is our ``Random Geometry Anchoring'' mechanism. Instead of centering the station, we applied random offsets and varying scales to calculate the bounding boxes. This stochastic positioning prevents the model from overfitting to the center pixel, forcing it to learn global context and translation-invariant features.
+    \item \textbf{Automated QA Text Augmentation (Visual Reasoning via Gemini 2.5 Flash):} We utilized the Gemini 2.5 Flash model to generate a synthetic QA dataset via a novel ``Blind Proxy'' prompting strategy. The LLM receives ground truth sensor data but is instructed to conceal this access, generating answers that appear derived solely from visual inspection (e.g., analyzing cloud textures). This approach bridges numerical metadata and visual understanding, creating a Visual Question Answering (VQA) corpus where expert-level reasoning is grounded in hard physical data.
+    \item \textbf{Thinking Model Training (Distillation from Vanilla Model):} Finally, to materialize the ``thinking'' capabilities in our target model, we employed a knowledge distillation strategy. The Vanilla model (Qwen3-VL-thinking) serves as a teacher, generating explicit ``Chain-of-Thought'' reasoning paths in the QA pairs. This generated Modis-description (about 6,700 samples) dataset is used to fine-tune Qwen3-VL-thinking.
+\end{enumerate}
+
 % Figure 6 위치: Modis Dataset 설명
 \begin{figure}[ht]
     \centering
@@ -257,43 +258,37 @@ By augmenting the dataset with these structured reasoning chains, we transformed
     \label{fig:modis_sample}
 \end{figure}
 
-For the Demo Agent, we curated a secondary dataset fusing MODIS satellite imagery with meteorological observations (Meteostat), comprising over 50,000 samples. The primary goal is to empower the agent with deep meteorological reasoning capabilities. A single sample includes (RGB image, LST image, metadata, question, CoT, and answer).
-
-\textbf{1. Ground Truth Acquisition (COCO-Based Class Balancing):} To address the severe class imbalance in real-world weather data, we prioritized categorical diversity over spatial uniformity using Meteostat data. We implemented a stratified sampling strategy based on COCO weather codes, deliberately under-sampling common clear-sky conditions and over-sampling rare events like ``Fog'' or ``Thunderstorm.''
-
-\textbf{2. Satellite Imagery Integration (Random Crop \& Scale Alignment):} We aligned MODIS RGB and LST imagery from Google Earth Engine with ground station data, leveraging the fixed local overpass times of Terra and Aqua satellites. A key contribution to robustness is our ``Random Geometry Anchoring'' mechanism. Instead of centering the station, we applied random offsets and varying scales to calculate the bounding boxes. This stochastic positioning prevents the model from overfitting to the center pixel, forcing it to learn global context and translation-invariant features.
-
-\textbf{3. Automated QA Text Augmentation (Visual Reasoning via Gemini 2.5 Flash):} We utilized the Gemini 2.5 Flash model to generate a synthetic QA dataset via a novel ``Blind Proxy'' prompting strategy. The LLM receives ground truth sensor data but is instructed to conceal this access, generating answers that appear derived solely from visual inspection (e.g., analyzing cloud textures). This approach bridges numerical metadata and visual understanding, creating a Visual Question Answering (VQA) corpus where expert-level reasoning is grounded in hard physical data.
-
-\textbf{4. Thinking Model Training (Distillation from Vanilla Model):} Finally, to materialize the ``thinking'' capabilities in our target model, we employed a knowledge distillation strategy. The Vanilla model (Qwen3-VL-thinking) serves as a teacher, generating explicit ``Chain-of-Thought'' reasoning paths in the QA pairs. This generated Modis-description (about 6,700 samples) dataset is used to fine-tune Qwen3-VL-thinking.
-
 \subsection{Computer Resources}
 To demonstrate the feasibility of our framework for academic research with limited resources, we constrained our experimental setup to a single NVIDIA RTX 4090 GPU (24GB VRAM). Despite the substantial computational requirements of the Mistral-7B foundation model, we successfully optimized the pipeline using Parameter-Efficient Fine-Tuning (PEFT) techniques, specifically LoRA. All models were implemented using PyTorch, and we maximized GPU utilization (reaching $\sim$96\% VRAM usage) to achieve efficient training and inference without the need for multi-GPU clusters.
 
 \subsection{Stage 1 Results (Vision Encoder)}
-We conducted a comprehensive set of experiments to quantitatively and qualitatively evaluate the performance of the proposed image encoder. This stage focuses on validating whether the encoder can learn robust and semantically meaningful latent representations from limited meteorological data. Specifically, we assess (1) the impact of the auxiliary classifier on latent space organization, (2) the reconstruction fidelity compared to standard backbones, and (3) the robustness of the learned representations against input noise.
+We conducted a comprehensive set of experiments to quantitatively and qualitatively evaluate the performance of the proposed image encoder. This stage focuses on validating whether the encoder can learn robust and semantically meaningful latent representations from limited meteorological data. Specifically, we assess \textbf{(1) the impact of the auxiliary classifier} on latent space organization, \textbf{(2) the reconstruction fidelity} compared to \textbf{encoder backbones}, and \textbf{(3) the robustness} of the learned representations against \textbf{input noise}.
 
 \subsubsection{Impact of Auxiliary Classifier Learning}
 To validate the efficacy of the Multi-Task Learning (MTL) strategy, we analyzed how the auxiliary classifier ($L_{cls}$) influences the formation of the latent space and the training dynamics.
+
 \textbf{Experimental Design:} We trained the model under two conditions: ``Reconstruction Only'' (without classifier) and ``MTL'' (with classifier).
 
 % Figure 7 위치
 \begin{figure*}[ht]
     \centering
     \reportfig[width=0.9\textwidth,trim=10pt 220pt 10pt 10pt]{7}
-    \caption{\textbf{Loss curves comparison.} The MTL model demonstrates faster convergence and stability.}
+    \caption{\textbf{Performance Comparison: Single Image Type.} Reconstruction loss, SSIM, and PSNR all show no meaningful difference between training with the auxiliary classifier and without it.}
     \label{fig:loss_curves}
 \end{figure*}
-
-\textbf{Analysis of Training Dynamics:} Figure \ref{fig:loss_curves} illustrates the loss curves for both total loss and reconstruction loss. The MTL model (dashed line) demonstrates a more stable and faster convergence compared to the reconstruction-only baseline (solid line). Notably, in the mixed-dataset scenario, the auxiliary task provides explicit domain guidance, preventing the encoder from oscillating between diverse image types (e.g., mcon vs. ttd) and accelerating the optimization of the reconstruction objective.
 
 % Figure 8 위치
 \begin{figure*}[ht]
     \centering
     \reportfig[width=0.9\textwidth,trim=10pt 220pt 10pt 10pt]{8}
-    \caption{\textbf{Reconstruction results.} Visual comparison showing the superior detail preservation of our method.}
-    \label{fig:recon_results}
+    \caption{\textbf{Performance Comparison: Multiple Image Types.} Reconstruction loss is lower with classification than without; SSIM is higher with classification; PSNR is slightly lower with classification.}
+    \label{fig:loss_curves_three_types}
 \end{figure*}
+
+\textbf{Analysis of Training Dynamics:} Figure \ref{fig:loss_curves} and \ref{fig:loss_curves_three_types} illustrates the loss curves for both total loss and reconstruction loss. The MTL model (dashed line) demonstrates a more stable and faster convergence compared to the reconstruction-only baseline (solid line).
+
+Notably, in the mixed-dataset scenario (Figure \ref{fig:loss_curves_three_types}), the auxiliary task provides explicit domain guidance, preventing the encoder from oscillating between diverse image types (e.g., mcon vs. ttd) and accelerating the optimization of the reconstruction objective.
+
 
 \subsubsection{Performance Comparison of Image Backbones}
 We quantitatively compared the reconstruction quality of our proposed Patch-masked PerceiverIO against a standard ResNet-50 baseline to verify its capability in handling high-frequency meteorological details.
@@ -302,7 +297,7 @@ We quantitatively compared the reconstruction quality of our proposed Patch-mask
 \begin{figure}[ht]
     \centering
     \reportfig[width=0.9\columnwidth,trim=10pt 5pt 320pt 5pt]{9}
-    \caption{\textbf{Summary of performance comparison based on backbone.}}
+    \caption{\textbf{Reconstruction Results.} Visual comparison across Ground Truth, ResNet-50, Masked PerceiverIO (ours), and CLIP.}
     \label{fig:backbone_comp}
 \end{figure}
 
@@ -328,8 +323,15 @@ Finally, we evaluated whether the encoder learns structural context or merely me
 
 \textbf{Quantitative Robustness Analysis (Figure \ref{fig:noise_robustness}):}
 The figure expresses the cosine similarity between the latents of clean and noisy images as a function of noise intensity ($\sigma$).
-\textbf{ResNet-50 (Blue):} Shows a steep decline in similarity, dropping below 0.8 at $\sigma=0.2$. This indicates high sensitivity to pixel-level perturbations.
-\textbf{PerceiverIO (Red):} Exhibits remarkable robustness, maintaining a similarity score above 0.9 even at high noise levels ($\sigma=0.4$). The gentle slope suggests that the model captures invariant semantic features rather than relying on fragile texture cues.
+
+\begin{itemize}
+    \item \textbf{ResNet-50 (Blue):} Shows a steep decline in similarity, dropping below 0.8 at $\sigma=0.2$. This indicates high sensitivity to pixel-level perturbations.
+    \item \textbf{PerceiverIO (Red):} Exhibits remarkable robustness, maintaining a similarity score above 0.9 even at high noise levels ($\sigma=0.4$). The gentle slope suggests that the model captures invariant semantic features rather than relying on fragile texture cues.
+\end{itemize}
+
+
+\textbf{Qualitative Reconstruction under Noise (Figure \ref{fig:noisy_recon}):}
+Figure 11 visualizes the reconstruction results under noise ($\sigma=0.4$). Even when the input is heavily corrupted (left), our model successfully reconstructs the underlying meteorological structures, such as isobars and fronts (right). This confirms that the masked autoencoding objective compels the model to learn the ``grammar'' of weather maps, allowing it to infer and restore structure from noisy or incomplete data, which is a key property for reliable downstream reasoning.
 
 % Figure 11 위치
 \begin{figure*}[ht]
@@ -338,9 +340,6 @@ The figure expresses the cosine similarity between the latents of clean and nois
     \caption{\textbf{Noisy Input vs. Reconstruction.} Even with heavy noise, our model reconstructs meteorological structures.}
     \label{fig:noisy_recon}
 \end{figure*}
-
-\textbf{Qualitative Reconstruction under Noise (Figure \ref{fig:noisy_recon}):}
-Figure 11 visualizes the reconstruction results under noise ($\sigma=0.4$). Even when the input is heavily corrupted (left), our model successfully reconstructs the underlying meteorological structures, such as isobars and fronts (right). This confirms that the masked autoencoding objective compels the model to learn the ``grammar'' of weather maps, allowing it to infer and restore structure from noisy or incomplete data, which is a key property for reliable downstream reasoning.
 
 \subsection{Stage 2 Results (LLM Alignment)}
 
@@ -355,10 +354,19 @@ Figure 11 visualizes the reconstruction results under noise ($\sigma=0.4$). Even
 \end{figure}
 
 We conducted a preference evaluation with 40 samples using an LLM as a judge (Gemini 2.5 Pro) to compare the performance of the proposed `Frontier' (Summary-Centric MTL) model, MTL1 model against baseline (direct image to summary) and pretrained Mistral-7b models. While the Frontier model recorded a lower metric in terms of absolute `Winner Count,' it demonstrated competitive performance in `Average Rank' (2.45), positioning it as the second-best model, showing comparative stability against the baselines (Figure \ref{fig:llm_eval}).
-However, we argue that these quantitative metrics may not fully capture the model's genuine reasoning capabilities due to constraints such as small sample size and the ``Selection of the Least Incorrect Response'' issue by the LLM judge. Therefore, we complement these results with a comprehensive Qualitative Analysis.
+
+However, we argue that these quantitative metrics may not fully capture the model's genuine reasoning capabilities due to the following limitations:
+
+First, the sample size was constrained. Due to budgetary limitations using high-performance LLM APIs, the evaluation was conducted on a small set of 40 samples. This sample size is insufficient to establish strong statistical significance, making it difficult to strictly differentiate the subtle performance gaps between models. As shown in the results, the numerical differences across the four models are marginal.
+
+Second, there is the issue of the ``Selection of the Least Incorrect Response.'' In some test cases, all four models struggled to generate perfectly accurate meteorological descriptions. Consequently, the LLM judge was often forced to select the ``least bad'' option rather than a truly correct one, introducing noise into the evaluation. Furthermore, the potential for hallucinations or biases inherent in the LLM judge itself cannot be ruled out.
+
+Given these limitations, relying solely on quantitative metrics provides an incomplete picture of model performance. Therefore, we complement these results with a comprehensive Qualitative Analysis to rigorously demonstrate how our proposed model captures meteorological causality and reduces reasoning errors compared to the baselines.
+
 
 \subsubsection{Qualitative Analysis}
-Evaluating text generation for meteorological data is challenging: many diagnostic or satellite-derived fields allow multiple reasonable interpretations, and correctness cannot be judged solely from surface-level fluency. To complement automatic metrics and LLM-as-a-judge scores, we conduct a qualitative case study comparing four models: Pretrained Mistral-7B, Direct Image-to-Summary model, Uniform MTL, and Summary-centric MTL.
+Evaluating text generation for meteorological data is challenging: many diagnostic or satellite-derived fields allow multiple reasonable interpretations, and correctness cannot be judged solely from surface-level fluency. To complement automatic metrics and LLM-as-a-judge scores, we therefore conduct a qualitative case study comparing four models:
+We compare four models: \textbf{Pretrained Mistral-7B} (text-only), \textbf{Direct Image-to-Summary model} (single-task fine-tuning), \textbf{Uniform MTL} (Tasks A/B/C sampled equally), and \textbf{Summary-centric MTL}.
 
 % Figure 13 위치
 \begin{figure*}[ht]
@@ -368,46 +376,63 @@ Evaluating text generation for meteorological data is challenging: many diagnost
     \label{fig:qual_case}
 \end{figure*}
 
+\textbf{All models are asked to generate an MD-style global summary} given a diagnostic image and its variable type. For each case, we compare their outputs against the expert mesoscale discussion from WeatherQA.
+
 \textbf{Case study example (Figure \ref{fig:qual_case}):}
-The input is a single diagnostic weather map paired with its corresponding expert-written mesoscale discussion.
+Figure 13 shows one representative example from the evaluation set. The input is a single diagnostic weather map (one of the many variable types in the dataset), paired with its corresponding expert-written mesoscale discussion. In this case, the ground-truth summary describes a conditional severe-weather scenario characterized by:
 \begin{itemize}
-    \item \textbf{Pretrained Mistral-7B:} Produces an interpretation unrelated to the true situation, hallucinating features and regions.
-    \item \textbf{Direct Image-to-Summary:} Shows improved stylistic fidelity but includes unsupported details (style-mimicking hallucination).
-    \item \textbf{Uniform MTL:} Exhibits somewhat more grounded behavior but occasionally leans on generic phrases.
-    \item \textbf{Summary-centric MTL:} Generates a forecast that aligns most closely with the spatial and dynamical cues, showing a reduction in hallucinated regions.
+    \item \textbf{Pretrained Mistral-7B:} Produces an interpretation that is largely unrelated to the true situation, referencing synoptic features and geographic regions that do not exist in the diagnostic map. Because the model lacks visual grounding and any domain-specific adaptation, the output tends to drift into plausible but incorrect narratives, illustrating the limitations of directly applying a generic LLM to meteorological interpretation.
+    \item \textbf{Direct Image-to-Summary:} Shows improved stylistic fidelity. It uses professional meteorological terminology and generally follows the format of an MD-style discussion. However, several details such as specific watch numbers or precise geographic regions are not supported by the input image. This reflects a form of style-mimicking hallucination, where the model reproduces typical mesoscale-discussion phrasing without consistently grounding its statements in the diagnostic field.
+    \item \textbf{Uniform MTL:} Exhibits somewhat more grounded behavior. Its output often mirrors the structure of the expert summary, including the correct mixture of hazards and the conditional nature of storm development. Still, the narrative can remain broad, and the model occasionally leans on generic phrases common in the training distribution rather than on features visible in the input image.
+    \item \textbf{Summary-centric MTL:} Generates a forecast that aligns more closely with the spatial and dynamical cues present in the example. It provides a region and storm-motion description that better correspond to the image and avoids some of the unsupported details seen in the single-task model. While generic phrasing still appears at times, the output shows a modest reduction in hallucinated regions or fabricated watch identifiers.
 \end{itemize}
-Overall, this suggests that incorporating intermediate reasoning tasks encourages the model to rely less on stylistic templates and more on visual cues.
+Overall, this example suggests that incorporating intermediate reasoning tasks such as element captioning and CoT-based linking can encourage the model to rely less on stylistic templates and more on visual cues. The summary-centric two-step schedule tends to produce relatively more grounded summaries, though none of the models completely eliminate hallucination.
 
 \section{Application: Agent \& MCP}
 To extend our static model into a real-world application to solve UN SDGs Goal 13 (Climate Action), we developed an interactive web agent pipeline. This system bridges the gap between static dataset analysis of ClimateToText and real-time environmental monitoring.
-
-\subsection{Overall Architecture}
 
 % Figure 14 위치
 \begin{figure*}[ht]
     \centering
     \reportfig[width=\textwidth,trim=10pt 40pt 10pt 30pt]{14}
-    \caption{\textbf{Demo Architecture.} The system processes queries through parallel streams where MODIS-VLM fetches satellite data via MCP and ClimateToText generates meteorological summaries.}
+    \caption{\textbf{Demo Architecture.} The system processes queries through parallel streams where MODIS-VLM fetches satellite data via MCP and ClimateToText generates meteorological summaries. These multi-modal outputs are then synthesized by the Summary-VLM to produce a comprehensive final answer grounded in both visual and physical data.}
     \label{fig:demo_arch}
 \end{figure*}
 
-The application pipeline (Figure \ref{fig:demo_arch}) processes a user's query through two parallel processing streams:
-\textbf{ClimateToText Stream:} Processes numerical reanalysis data through our core pipeline to generate detailed text summaries.
-\textbf{MODIS-VLM Stream:} A fine-tuned VLM (Qwen3-thinking-ft) interacts with the MCP Server to dynamically fetch and analyze real-time RGB and LST imagery from Google Earth Engine.
-\textbf{Synthesis:} The outputs are aggregated by a final Summary-VLM to produce a comprehensive, grounded response.
+\subsection{Overall Architecture}
+
+
+The application pipeline (Figure \ref{fig:demo_arch}) processes a user's query (Question, Location, Time) through two parallel processing streams to synthesize a holistic answer:
+\begin{enumerate}
+    \item \textbf{ClimateToText Stream:} This stream processes numerical reanalysis data through our core pipeline (Stage 1 Vision Encoder \& Stage 2 LLM) to generate detailed text summaries for approximately 20 distinct meteorological variables.
+    \item \textbf{MODIS-VLM Stream:} Simultaneously, a fine-tuned VLM (Qwen3-thinking-ft) interacts with the MCP Server to dynamically fetch and analyze real-time RGB and Land Surface Temperature (LST) imagery from Google Earth Engine.
+    \item \textbf{Synthesis:} The outputs from both streams are aggregated by a final Summary-VLM (Qwen3-thinking-ft), which synthesizes the multi-modal insights into a comprehensive, grounded response.
+\end{enumerate}
 
 \subsection{Qwen Fine-tuning}
 For the VLM components, we utilized Qwen3-VL-8B-Thinking. The model was fine-tuned on a specialized dataset of approximately 6,700 samples, pairing MODIS imagery with expert-level reasoning chains generated by Gemini 2.5. The BERTScore of the fine-tuned model improved from 0.62 to 0.70 based on the F1 score.
 
 \subsection{Model Context Protocol (MCP) Implementation}
-A key technical feature is the adoption of the Model Context Protocol (MCP) to standardize tool execution. We decoupled the tool layer into a standalone server using the FastMCP Python SDK.
-\textbf{Significance:} This implementation ensures extensibility and universal compatibility. The MCP server can be instantly connected to any MCP-compliant client, allowing specialized climate analysis tools to be modularized and distributed across different AI ecosystems.
+A key technical feature of this application is the adoption of the Model Context Protocol (MCP) to standardize tool execution. Instead of embedding Google Earth Engine (GEE) API calls directly into the agent code, we decoupled the tool layer into a standalone server.
+
+\textbf{Technical Implementation:} We implemented the MCP server (\texttt{mcp\_server\_standalone.py}) using the FastMCP Python SDK. The server communicates via the standard stdio transport layer, exposing three core tools: \texttt{list\_modis\_images}, \texttt{get\_modis\_image}, and \texttt{fetch\_modis\_data}.
+
+\textbf{Significance: Extensibility \& Universal Compatibility} The primary value of this implementation lies in its interoperability. Because our server adheres to the open MCP standard, the developed meteorological tools are not locked into our specific Python agent (\texttt{mcp\_agent.py}).
+
+\begin{itemize}
+    \item \textbf{Plug-and-Play:} This MCP server can be instantly connected to any MCP-compliant client, such as Claude Desktop, Cursor, or other IDEs, without code modification.
+    \item \textbf{Decoupled Logic:} The agent logic remains lightweight. As demonstrated in \texttt{mcp\_agent.py} logs, the agent performs a straightforward logic check—verifying if an image exists in the cache (\texttt{list\_modis\_images}) before deciding whether to retrieve it (\texttt{get\_modis\_image}) or generate a new one via GEE (\texttt{fetch\_modis\_data}) on demand. The most significant advantage of this implementation is the shift from rigid, rule-based execution to agentic reasoning.
+\end{itemize}
+By utilizing MCP, we demonstrated that specialized climate analysis tools can be modularized and easily distributed across different AI ecosystems, proving the system's scalability beyond a simple proof-of-concept demo.
 
 % Application 섹션에 있던 결과 설명 -> Appendix로 이동된 그림들 참조
 \subsection{Demo results}
-\textbf{Features:} Users can query weather conditions for specific times, regions, and locations. The system dynamically activates input options based on data availability (Figure \ref{fig:app1}).
-\textbf{Reasonability of MODIS-description:} The model demonstrates context-aware reasoning. For instance, it correctly identified a cloud layer as shallow with stable surface temperatures, concluding ``No rain'' despite the presence of clouds (Figure \ref{fig:app2}).
-\textbf{Significance of ClimateToText:} The system grounds meteorological reasoning in multi-modal data, combining real-time visual evidence from MODIS with comprehensive physical summaries from ClimateToText (Figure \ref{fig:app3}).
+
+\textbf{Features (Appendix 1):} Users can query weather conditions for specific times, regions, and pinpoint locations. The system interface dynamically activates input options based on data availability: MODIS imagery is retrievable for specific satellite overpass times starting from 5 days prior, while ClimateToText relies on pre-stored local ERA5 data. Each data source can be selected independently.
+
+\textbf{Reasonability of MODIS-description (Appendix 2):} The model demonstrates context-aware reasoning in both summarization and QA tasks. For instance, in a query asking ``Is it rainy here?'', the model first identified the target location (indicated by a purple dot) near a cloud layer. Instead of simply assuming clouds imply rain, it analyzed the cloud's characteristics, noting they were shallow with stable surface temperatures. Based on this, it correctly concluded that no significant rain occurred, aligning with the actual ground truth (altostratus clouds with minor precipitation traces).
+
+\textbf{Significance of ClimateToText (Appendix 3):} The key significance of this system lies in its ability to ground meteorological reasoning in multi-modal data. By combining real-time visual evidence from MODIS satellite imagery with comprehensive physical summaries of 20 ERA5 meteorological metrics, the model establishes a robust evidentiary foundation for high-fidelity weather analysis.
 
 \section{Conclusion \& Future Direction}
 
@@ -415,24 +440,34 @@ A key technical feature is the adoption of the Model Context Protocol (MCP) to s
 Through this study, we demonstrated that a \textbf{Multi-Task Learning (MTL)} strategy is key to simultaneously enhancing vision encoding and language generation performance in specialized and complex data environments like the climate domain. Our primary contributions are threefold:
 
 \begin{enumerate}
-    \item \textbf{Specialized Encoder for Domain Adaptation:}
-    We successfully established an encoder specialized for the climate domain. We identified the limitations of general vision models (e.g., ViT, ResNet) in capturing the unique characteristics of meteorological data—such as contours, symbols, and fine-grained textures—and overcame these challenges by adopting the \textbf{PerceiverIO architecture}. In particular, our approach enabled effective \textbf{Domain Adaptation} even with limited data, presenting new possibilities for research in specialized domains where data scarcity is a significant issue.
+    \item \textbf{Robust Representation Learning through MTL and PerceiverIO:}
+    We demonstrated the efficacy of a Multi-Task Learning (MTL) strategy for pre-training the vision encoder. By jointly optimizing for image reconstruction and variable type classification, our model achieved better convergence and stability compared to a reconstruction-only baseline. Furthermore, our \textbf{Patch-masked PerceiverIO} architecture exhibited remarkable robustness against input noise. This resilience indicates that the model captures global context and structural dependencies rather than merely memorizing local pixel patterns. These findings suggest that this capability is crucial for cross-modal alignment, as it provides semantically rich and invariant visual embeddings that can be more effectively projected into the text space.
 
-    \item \textbf{Hallucination Mitigation and Semantic Bridging:}
-    We achieved hallucination mitigation and bridged the Semantic Gap. By leveraging state-of-the-art foundation models like CLIP, Mistral-7B, and Qwen-VL, and constructing a \textbf{Chain-of-Thought (CoT)-based learning pipeline} beyond simple concatenation, we guided the model to ``Ground,'' ``Reason,'' and then answer based on the image. This significantly reduced plausible but false responses (\textbf{hallucinations}) not grounded in meteorological facts.
+    \item \textbf{Bridging the Semantic Gap via CoT Reasoning:}
+    We approached the semantic gap by constructing a \textbf{Chain-of-Thought (CoT) learning pipeline} that explicitly guides the model to ``Ground,'' ``Reason,'' and then answer. Our qualitative case study suggests that this reasoning-driven approach effectively mitigates hallucinations compared to baseline models. However, rigorously quantifying the reduction of hallucinations across the entire dataset remains a challenge. While we observed improvements in specific instances, ensuring factual consistency in all scenarios requires further investigation. Consequently, we highlight the necessity for more robust verification frameworks, including cross-validation by climate experts and the development of advanced LLM-based judging systems, to definitively assess and suppress hallucinations.
 
-    \item \textbf{Validation of Summary-Centric Scheduling:}
-    We validated the effectiveness of the ``\textbf{Summary-Centric}'' scheduling strategy. To resolve performance degradation issues that can arise when learning multiple tasks simultaneously, we adjusted the training schedule around the summary task. This successfully achieved a balance between detailed visual reasoning capabilities and high-level summarization skills.
+    \item \textbf{Validating the Summary-Centric Training Strategy:}
+    We validated the effectiveness of the ``\textbf{Summary-Centric}'' scheduling strategy. We structured the training into two distinct phases: a warm-up phase and a main training phase. During the warm-up, the model focuses on Chain-of-Thought (CoT) tasks and element-level captioning, which serve as essential auxiliary signals for the primary objective of generating global Mesoscale Discussion summaries. While our qualitative case study confirms that this curriculum effectively balances detailed visual grounding with high-level summarization, we acknowledge that comprehensively detecting hallucinations and evaluating factual accuracy across the entire dataset remains an open challenge.
 \end{enumerate}
 
-In conclusion, this project lays the foundation for a specialized climate VLM capable of accurately translating visual information into language.
+In conclusion, this study presents a framework that enhances the reliability of generated meteorological descriptions by effectively aligning text and climate imagery through a combination of specialized training strategies.
 
 \subsection{Future Direction}
-Future work will focus on:
-\textbf{Refinement:} Introducing Contrastive Loss (e.g., SigLIP) to tighten image-text alignment.
-\textbf{Fusion:} Exploring deep fusion architectures by directly injecting image latents into the LLM.
-\textbf{Evaluation:} Establishing a Human-in-the-loop evaluation system with domain experts.
-\textbf{Domain Expansion:} Extending the MTL strategies to other satellite datasets like MODIS or radar data.
+Based on the achievements of this study, we propose the following directions for future research to further strengthen the model's precision and versatility:
+
+\begin{itemize}
+    \item \textbf{Advancing Contrastive Alignment:}
+    In addition to the current generative loss, there is a need to introduce Contrastive Loss (e.g., SigLIP, InfoNCE) to directly narrow the distance between image and text embeddings. This will encourage the encoder to extract visual features that reflect even the subtle nuances of the text, thereby making the Vision-Language Alignment more robust.
+
+    \item \textbf{Exploring Deep Fusion Architectures:}
+    The current prefix token injection method (appending latents to the front of the input) risks diluting image information over long contexts. Therefore, further experiment can be with methods that directly inject image latents into the LLM's computation process by inserting Cross-Attention layers inside the LLM or utilizing advanced fusion modules like the Perceiver Resampler. This will help the model reference visual information without loss at every stage of text generation.
+
+    \item \textbf{Expanding Expert-Based Qualitative Evaluation:}
+    Beyond automated metrics (BLEU, ROUGE) and LLM Judges, a Human-in-the-loop evaluation system involving actual meteorologists or domain experts needs to be established. We would try to rigorously verify the accuracy of key weather forecasting elements, specifically Hazard detection and Timing prediction, to assess the feasibility of real-world deployment.
+
+    \item \textbf{Domain Expansion: Extending to Heterogeneous Satellite Data:}
+    We could extend the MTL and Data-Efficient learning strategies validated in this study to other satellite datasets, such as MODIS (Moderate Resolution Imaging Spectroradiometer), or radar data. Through this, we can verify whether our model architecture can demonstrate generalizability across meteorological data with varying resolutions and physical characteristics, without being limited to specific datasets.
+\end{itemize}
 
 \bibliography{example_paper}
 \bibliographystyle{icml2019}
@@ -447,7 +482,7 @@ Future work will focus on:
     \begin{minipage}{\textwidth}
         \centering
         \reportfig[width=0.7\textwidth,trim=10pt 5pt 150pt 5pt]{15}
-        \captionof{figure}{\textbf{Interactive Data Selection.} Users can select specific dates, times, and pinpoint locations on the map. The interface automatically checks data availability, activating the MODIS (satellite) and ClimateToText (ERA5) modules independently based on the selection.}
+        \captionof{figure}{\textbf{Appendix 1: Interactive Data Selection.} Users can select specific dates, times, and pinpoint locations on the map. The interface automatically checks data availability, activating the MODIS (satellite) and ClimateToText (ERA5) modules independently based on the selection.}
         \label{fig:app1}
     \end{minipage}
 \end{center}
@@ -458,7 +493,7 @@ Future work will focus on:
     \begin{minipage}{\textwidth}
         \centering
         \reportfig[width=0.7\textwidth,trim=10pt 5pt 190pt 5pt]{16}
-        \captionof{figure}{\textbf{MODIS Visual Analysis (Visual Reasoning).} (Left) The MODIS-VLM independently identifies the user's location (purple dot) relative to the cloud cover and summarizes fine-grained features like texture and temperature gradients. (Right) Leveraging this visual perception alone, the model answers the context-dependent query ``Is it rainy here?''. Instead of simply associating clouds with rain, it reasoned that the clouds were shallow with stable surface temperatures, correctly concluding ``No rain'' without external textual aids.}
+        \captionof{figure}{\textbf{Appendix 2: MODIS Visual Analysis (Visual Reasoning).} (Left) The MODIS-VLM independently identifies the user's location (purple dot) relative to the cloud cover and summarizes fine-grained features like texture and temperature gradients. (Right) Leveraging this visual perception alone, the model answers the context-dependent query ``Is it rainy here?''. Instead of simply associating clouds with rain, it reasoned that the clouds were shallow with stable surface temperatures, correctly concluding ``No rain'' without external textual aids.}
         \label{fig:app2}
     \end{minipage}
 \end{center}
@@ -469,7 +504,7 @@ Future work will focus on:
     \begin{minipage}{\textwidth}
         \centering
         \reportfig[width=0.9\textwidth,trim=10pt 5pt 280pt 5pt]{17}
-        \captionof{figure}{\textbf{Physical Grounding via ClimateToText.} This appendix displays a comprehensive analysis result from generated text summaries for 20 distinct ERA5 meteorological variables from ClimateToText. These expert-level descriptions provide the numerical and physical evidence base that reinforces the overall meteorological analysis with MODIS analysis.}
+        \captionof{figure}{\textbf{Appendix 3: Physical Grounding via ClimateToText.} This appendix displays a comprehensive analysis result from generated text summaries for 20 distinct ERA5 meteorological variables from ClimateToText. These expert-level descriptions provide the numerical and physical evidence base that reinforces the overall meteorological analysis with MODIS analysis.}
         \label{fig:app3}
     \end{minipage}
 \end{center}
