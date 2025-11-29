@@ -1,0 +1,205 @@
+%%%%%%%% ICML 2019 EXAMPLE LATEX SUBMISSION FILE %%%%%%%%%%%%%%%%%
+
+\documentclass{article}
+
+% Recommended, but optional, packages for figures and better typesetting:
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{subfigure}
+\usepackage{booktabs} % for professional tables
+
+% hyperref makes hyperlinks in the resulting PDF.
+% If your build breaks (sometimes temporarily if a hyperlink spans a page)
+% please comment out the following usepackage line and replace
+% \usepackage{icml2019} with \usepackage[nohyperref]{icml2019} above.
+\usepackage{hyperref}
+
+% Attempt to make hyperref and algorithmic work together better:
+\newcommand{\theHalgorithm}{\arabic{algorithm}}
+
+% Use the following line for the initial blind version submitted for review:
+%\usepackage{icml2019}
+
+% If accepted, instead use the following line for the camera-ready submission:
+\usepackage[accepted]{icml2019}
+
+% The \icmltitle you define below is probably too long as a header.
+% Therefore, a short form for the running title is supplied here:
+\icmltitlerunning{CS592-2025F: Final Project Proposal}
+
+\begin{document}
+
+\twocolumn[
+\icmltitle{CS592-2025F: Final Project Proposal \\
+           ``Development of an Interpretation Decoder through \\
+             Shared Latent Space Alignment of Climate Data and Text''}
+
+% It is OKAY to include author information, even for blind
+% submissions: the style file will automatically remove it for you
+% unless you've provided the [accepted] option to the icml2019
+% package.
+
+% List of affiliations: The first argument should be a (short)
+% identifier you will use later to specify author affiliations
+% Academic affiliations should list Department, University, City, Region, Country
+% Industry affiliations should list Company, City, Region, Country
+
+% You can specify symbols, otherwise they are numbered in order.
+% Ideally, you should not use this facility. Affiliations will be numbered
+% in order of appearance and this is the preferred way.
+\icmlsetsymbol{equal}{*}
+
+\begin{icmlauthorlist}
+\icmlauthor{Sangeun Kim}{}
+\icmlauthor{Sunghyun Chang}{}
+\icmlauthor{Taewoo Kim}{}
+\icmlauthor{Yejoon Ju}{}
+\end{icmlauthorlist}
+
+%\icmlaffiliation{ku}{Department of Computer Science \& Engineering, Korea University, Seoul, Korea}
+
+
+%\icmlcorrespondingauthor{the}{myemail@korea.ac.kr}
+%\icmlcorrespondingauthor{Eee Pppp}{ep@eden.co.uk}
+
+% You may provide any keywords that you
+% find helpful for describing your paper; these are used to populate
+% the "keywords" metadata in the PDF but will not be shown in the document
+\icmlkeywords{Machine Learning, ICML}
+
+\vskip 0.3in
+]
+
+% this must go after the closing bracket ] following \twocolumn[ ...
+
+% This command actually creates the footnote in the first column
+% listing the affiliations and the copyright notice.
+% The command takes one argument, which is text to display at the start of the footnote.
+% The \icmlEqualContribution command is standard text for equal contribution.
+% Remove it (just {}) if you do not need this facility.
+
+%\printAffiliationsAndNotice{}  % leave blank if no need to mention equal contribution
+%\printAffiliationsAndNotice{\icmlEqualContribution} % otherwise use the standard text.
+
+%\begin{abstract}
+%This document provides a basic paper template and submission guidelines.
+%Abstracts must be a single paragraph, ideally between 4--6 sentences long.
+%Gross violations will trigger corrections at the camera-ready phase.
+%\end{abstract}
+
+\section{Introduction}
+
+The advent of \textbf{climate foundation models} represents a paradigm shift in climate science, offering a computationally efficient, general-purpose alternative to traditional physics-based simulations. However, their inherent \textbf{"black box"} nature limits user trust. While existing \textbf{XAI (Explainable AI)} techniques offer some transparency, outputs like \textbf{saliency maps} often fail to bridge the \textbf{"Semantic Gap"} between a model's numerical representations and human scientific understanding. Therefore, this research proposes a novel \textbf{interpretable framework} by directly \textbf{aligning} a climate model's \textbf{internal representations} with \textbf{human-readable text data}. The primary objective is to generate \textbf{natural language explanations} of the model's decision-making process. Furthermore, this framework can be extended to configure an \textbf{agent-based pipeline}, allowing users to handle downstream climate-related tasks in a \textbf{Question-Answering (QA)} format.
+
+\section{Problem Definition \& Challenges}
+
+\subsection{Problem Definition}
+
+The core problem this research aims to solve can be defined as follows: 
+\begin{quote}
+    \textit{How can we \textbf{align} a climate model's \textbf{internal representations} with \textbf{scientific text} to generate \textbf{trustworthy explanations}?}
+\end{quote}
+
+This overarching problem can be deconstructed into two primary research questions:
+\begin{itemize}
+    \item The \textbf{Alignment Problem:} How can heterogeneous data—specifically, climate simulation data and natural language text—be effectively aligned within a single \textbf{shared latent space}?
+
+    \item The \textbf{Generation Problem:} How can a language decoder be designed to leverage the information from this aligned space to provide \textbf{data-grounded} and plausible interpretations for specific prediction results?
+\end{itemize}
+
+\subsection{Challenges}
+
+
+To successfully execute this research, the following core challenges must be addressed:
+\begin{itemize}
+    \item \textbf{Paired Dataset Construction:} The core of this research lies in semantically connecting climate data and text data. However, constructing a large-scale dataset that pairs specific climate phenomena with their corresponding scientific explanations presents a significant challenge in ensuring both the scale and quality of the dataset.
+
+    \item \textbf{Large-Scale Heterogeneous Data Processing:} The process of projecting and aligning petabyte-scale climate data and large text corpora onto a shared latent space significantly increases model complexity, posing a major challenge in terms of training time and cost-efficiency.
+
+    \item \textbf{Objective Evaluation Metrics:} There is an absence of standardized metrics to objectively and quantitatively evaluate the "scientific plausibility" of the generated natural language explanations. This necessitates the design of novel evaluation methodologies.
+\end{itemize}
+
+
+\section{Related Works}
+\subsection{Foundation Models in Climate Science}
+Foundation models have become a central trend in AI research within climate science. The first climate foundation model, \emph{ClimaX}, is based on a Vision Transformer (ViT) architecture and introduced variable tokenization and variable aggregation to handle datasets with heterogeneous variable types, opening up the paradigm’s potential \citep{nguyen2023climax}. Subsequently, \emph{Pangu-Weather} employed a 3D Earth-specific Transformer and 43 years of high-resolution reanalysis data to first demonstrate that AI can surpass the European Centre for Medium-Range Weather Forecasts (ECMWF)’s traditional numerical weather prediction (NWP) model in medium-range forecasting accuracy \citep{bi2023pangu}. More recently, the \emph{Aurora} model with 1.3 billion parameters expanded the scope of research by learning from over a million hours of diverse data sources, including ERA5 and IFS forecasts \citep{nguyen2024aurora}. As a result, Aurora has shown performance that outstrips prior state-of-the-art models not only in high-resolution weather forecasting but also in multiple specialized domains such as global air pollution and tropical cyclone track prediction, suggesting that a single model can evolve into an integrated prediction tool for a wide array of Earth system problems. However, one important limitation is that these models are largely focused on numerical predictions and lack the ability to provide natural-language explanations of their outputs. In addition, the substantial computational resources required can pose barriers to broader applications and the diffusion of research.
+
+\medskip
+\subsection{Multimodality via Text and Climate Data Alignment}
+To move beyond the limitations of purely numerical data and incorporate causal context, research on aligning text with climate data has become increasingly active. \emph{TG-TSF} proposed a new task termed “text-guided time series forecasting,” demonstrating that fusing textual information—such as news articles—with time-series data can improve predictive accuracy \citep{hu2023topic}. Building on this, \emph{CLLMate} shifted the prediction target from numbers to text by defining the WCEF (Weather and Climate Event Forecasting) task, which directly predicts human-interpretable climate events given observed weather patterns \citep{li2024cllmate}. Meanwhile, \emph{MeteorPred} introduced MP-Bench, a dataset aligning 420{,}000+ pairs of 4D raw meteorological fields with severe-weather alert texts, along with the specialized model MMLM \citep{wang2023meteorpred}. While these studies demonstrate advances in data-alignment techniques, they share a common limitation: reliance on the availability of large, high-quality aligned datasets. Inaccurate or misaligned text can degrade model performance, and generalization may deteriorate when moving beyond the region where the dataset was constructed.
+
+\medskip
+\subsection{Explainable AI (XAI) for Climate Prediction Models}
+As AI model performance improves, explainable AI (XAI) has become increasingly important for understanding the basis of model decisions. Broadly, XAI has developed along two paths. First, \emph{post-hoc interpretability} analyzes the predictions of a trained black-box model. For example, \emph{XAI4Extremes} applies Integrated Gradients to a heat-wave forecasting Transformer to generate relevance maps, then contrasts them with experts’ climatological interpretations (“human view”) to evaluate model validity and uncover avenues for new scientific insights \citep{wei2025xai4extremes}. Second, some approaches build interpretability into the model design. These include ante-hoc structures such as rule-based models, generalized additive models (GAMs), and prototype/part-based architectures. For instance, \citet{loken2022comparing} applied random forests to next-day severe-weather prediction and used tree-based feature-importance analyses to quantify the contributions of predictive variables to events like tornadoes and hail \citep{loken2022comparing}. Nevertheless, both paths have clear limitations. Post-hoc methods can suffer from a lack of robustness in their explanations, and even inherently interpretable models or traditional ML become complex as the number of variables grows, with results varying depending on how feature importance is defined.
+
+
+\section{Datasets}
+
+Our corpus spans the following categories:
+\begin{enumerate}
+    \item \textbf{Numeric Weather/Climate Fields:} As used in Aurora—including ERA5 reanalysis, IFS-HRES operational forecasts, IFS ensembles, GFS/GEFS reforecasts, CAMS composition (forecasts/analysis/reanalysis), MERRA-2 reanalysis, CMIP6 climate simulations, and HRES-WAM wave analyses for ocean waves. IBTrACS is used for tropical-cyclone track verification.
+
+    \item \textbf{WXImpactBench:} A text-only benchmark constructed from digitized historical and modern newspapers with post-OCR correction and expert impact labels, supporting multi-label classification and ranking-QA.
+
+    \item \textbf{WeatherQA:} A multimodal severe-weather reasoning dataset that pairs SPC Mesoscale Discussions with co-temporal ingredients-based analysis plots, surface observations, and composite radar reflectivity.
+
+    \item \textbf{MeteorPred (MP-Bench):} A large-scale time-series prediction \& QA dataset aligning 4D ERA5 fields with CMA severe-weather warnings across China.
+
+    \item \textbf{CLLMate:} A climate-language multitask benchmark aligning ERA5 variables with expert-verified post-event news records for WCEF.
+
+    \item \textbf{ClimateGPT Domain Corpus:} A corpus for pretraining, IFT, and RAG, centered on IPCC reports and other vetted climate sources.
+\end{enumerate}
+
+Collectively, these datasets cover the chain from \textbf{numeric fields $\rightarrow$ phenomena $\rightarrow$ impacts $\rightarrow$ explanations}. The Aurora-family numeric datasets ground the model in physics and signals, while WeatherQA, CLLMate, WXImpactBench, and ClimateGPT contribute the linguistic evidence, explanations, and QA resources necessary for both training (pretraining/fine-tuning) and evaluation (alignment, explanation faithfulness, forecast skill).
+
+
+\section{State-of-the-art methods and baselines}
+\subsection{SOTA}
+
+Recent advances in climate-related foundation models can be grouped into three representative directions. 
+First, \textbf{CLLMate (2024)} aligns ERA5 reanalysis data with news text to forecast climate events using a multimodal LLM. 
+Fine-tuned models such as LLaVA-1.5-7B achieved about 46\% accuracy in event prediction, outperforming the majority guess baseline (around 40\%). 
+This work provides a strong reference for text--climate data alignment, though it does not produce natural language explanations (NLE). 
+
+Second, \textbf{WeatherQA (2024)} introduces a multimodal QA benchmark that integrates weather variables, satellite imagery, and expert analysis text. 
+Recent vision--language models (VLMs) achieve around 40\% accuracy in the area-affected QA task, with Claude 3.5 Sonnet performing best (about 41.5\%). 
+WeatherQA thus serves as a state-of-the-art benchmark for reasoning across heterogeneous climate data and text. 
+
+Finally, \textbf{XAI4Extremes (2025)} applies post-hoc explainable AI (XAI) methods to interpret precursors of extreme climate events such as heatwaves and floods. 
+While this work highlights the importance of interpretability in climate AI, it remains largely limited to statistical or visual explanations rather than generating user-facing natural language outputs. 
+
+
+\subsection{Baselines}
+
+For baselines, we consider two main categories. 
+First, \textbf{data-only XAI methods} such as SHAP and Grad-CAM provide post-hoc attribution by highlighting variable importance or generating heatmaps. 
+While these approaches are useful for experts, they remain difficult for non-experts to interpret and do not provide natural language explanations. 
+
+Second, \textbf{alignment baselines} are represented by CLLMate (2024), which aligns ERA5 raster climate data with news articles for event forecasting. 
+The model achieved strong benchmark results (about 46\% accuracy versus $\sim$40\% for majority guess), but its focus remains on event prediction without extending to natural language explanation. 
+
+
+\section{Schedule}
+\begin{itemize}
+    \item \textbf{Foundation \& Planning (End of Sep -- Early Oct):}
+    Initial setup, including resource planning, baseline model selection, and defining evaluation metrics.
+
+    \item \textbf{Data \& Prototype Design (Oct):}
+    Core methodology and prototype architecture design, alongside continuous dataset collection and refinement.
+
+    \item \textbf{Implementation \& Experimentation (Late Oct -- Early Nov):}
+    Implementation of the designed architecture and execution of initial experiments to evaluate baseline performance.
+
+    \item \textbf{Refinement \& Finalization (Mid-Nov):}
+    Iterative refinement of the model based on initial results, followed by final analysis and preparation of the report and presentation.
+
+    \item \textbf{Final Submission (Late Nov):}
+    Final presentation and report submission.
+\end{itemize}
+
+\clearpage
+\bibliography{example_paper}
+\bibliographystyle{icml2019}
+\clearpage
+
+\end{document}

@@ -1,0 +1,38 @@
+# LaTeX build artifacts
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.fdb_latexmk
+*.fls
+*.ilg
+*.ind
+*.idx
+*.lof
+*.log
+*.lot
+*.maf
+*.mtc*
+*.nav
+*.out
+*.run.xml
+*.snm
+*.synctex.gz
+*.synctex(busy)
+*.synctex.gz(busy)
+*.toc
+*.vrb
+*.xdv
+*.ps
+*.dvi
+
+# Minted/Pygments cache
+_minted*
+*.pyg
+
+# Editor/OS cruft
+*~
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
