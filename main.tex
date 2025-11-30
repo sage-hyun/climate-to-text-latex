@@ -22,6 +22,11 @@
 
 % If accepted, instead use the following line for the camera-ready submission:
 \usepackage[accepted]{icml2019}
+
+% Footnote spacing: more room above, default spacing between notes
+\setlength{\skip\footins}{30pt}
+\setlength{\footnotesep}{8pt}
+
 \setcitestyle{numbers,square}
 \hypersetup{
   colorlinks=true,
@@ -57,11 +62,12 @@
     ClimateToText: Aligning Climate Data and Text Space for Explainability}
 
 % 저자 정보 수동 구성 (숫자 각주 제거)
+\icmlsetsymbol{equal}{*}
 \begin{icmlauthorlist}
-\icmlauthor{Sangeun Kim}{}\quad
-\icmlauthor{Sunghyun Chang}{}\quad
-\icmlauthor{Taewoo Kim}{}\quad
-\icmlauthor{Yejun Ju}{}
+\icmlauthor{Sangeun Kim}{equal}\quad
+\icmlauthor{Sunghyun Chang}{equal}\quad
+\icmlauthor{Taewoo Kim}{equal}\quad
+\icmlauthor{Yejun Ju}{equal}
 \end{icmlauthorlist}
 
 % % 소속 정보 수동 추가 (중앙 정렬)
@@ -77,26 +83,28 @@
 \vskip 0.3in
 ]
 
-\printAffiliationsAndNotice{The authors are listed in alphabetical order, and all authors contributed equally to this work}
+\printAffiliationsAndNotice{\icmlEqualContribution{} The authors are listed in alphabetical order, and all authors contributed equally to this work}
+% Slightly extend the first page to reduce extra bottom whitespace
+\enlargethispage{12pt}
 
 \section{Introduction}
 
 \subsection{Motivation}
-Rapid climate change has led to increasingly erratic weather patterns, resulting in extreme events such as heavy rains and severe droughts that inflict significant damage on society and the global economy (addressing UN SDG 13: Climate Action). To mitigate these risks, AI foundation models like Microsoft Aurora and NeuralGCM \cite{nguyen2024aurora,neuralgcm} have revolutionized weather forecasting by learning from massive global datasets (e.g., ERA5). These models achieve state-of-the-art performance in calculating future atmospheric states.
+Rapid climate change has led to increasingly erratic weather patterns, resulting in extreme events such as heavy rains and severe droughts that inflict significant damage on society and the global economy (addressing UN SDG 13: Climate Action). To mitigate these risks, AI foundation models like Microsoft Aurora \cite{nguyen2024aurora} and NeuralGCM \cite{neuralgcm} have revolutionized weather forecasting by learning from massive global datasets (e.g., ERA5). These models achieve state-of-the-art performance in calculating future atmospheric states.
 
 \subsection{Problem Definition}
-Despite their numerical accuracy, these forecasting models operate as ``Black Boxes.'' They predict numerical probabilities effectively but lack the capability to generate natural language explanations, failing to explain why a specific weather event is occurring. Furthermore, applying generic Vision-Language Models (VLMs) like LLaVA to climate data often leads to ``visual hallucinations'' (e.g., misidentifying a wind speed heatmap as cloud patterns) due to a lack of domain knowledge \cite{climateiqa}. Existing benchmarks like WeatherQA \cite{weatherqa} also suffer from semantic ambiguity; they utilize shared encoders that process vastly different variable maps (e.g., Dew Point vs. Heat Energy) without distinguishing their types, leading to inaccurate interpretations of identical visual features like green shading.
+Despite their numerical accuracy, these forecasting models operate as ``Black Boxes.'' They predict numerical probabilities effectively but lack the capability to generate natural language explanations, failing to explain why a specific weather event is occurring. Furthermore, applying generic Vision-Language Models (VLMs) to climate data often leads to ``visual hallucinations'' (e.g., misidentifying a wind speed heatmap as cloud patterns) due to a lack of domain knowledge \cite{climateiqa}. Existing benchmarks like WeatherQA \cite{weatherqa} also suffer from semantic ambiguity; they utilize shared encoders that process vastly different variable maps (e.g., Dew Point vs. Heat Energy) without distinguishing their types, leading to inaccurate interpretations of identical visual features like green shading.
 
 % Figure 1 위치: Introduction 내 1.3 Contribution 직전
 \begin{figure*}[ht]
     \centering
     \reportfig[width=\textwidth,trim=20pt 100pt 20pt 5pt]{1}
-    \caption{\textbf{The Overall Architecture of the ClimateToText (CTT) Framework.} The pipeline consists of three main components: (1) Dataset Construction (Left), where the WeatherQA dataset is augmented with synthetic reasoning captions using the Gemini API to bridge the semantic gap; (2) Stage 1: Variable-Aware Vision Encoder (Middle), which employs Multi-Task Learning (MTL) to jointly optimize reconstruction and classification losses, ensuring the encoder distinguishes between different meteorological variable types; and (3) Stage 2: Reasoning-Enhanced Image-Text Alignment (Right), where visual features are projected into a frozen Mistral-7B foundation model fine-tuned via LoRA.}
+    \caption{\textbf{The Overall Architecture of the ClimateToText Framework.} The pipeline consists of three main components: (1) Dataset Construction (Left), where the WeatherQA dataset is augmented with synthetic reasoning captions using the Gemini API to bridge the semantic gap; (2) Stage 1: Variable-Aware Vision Encoder (Middle), which employs Multi-Task Learning (MTL) to jointly optimize reconstruction and classification losses, ensuring the encoder distinguishes between different meteorological variable types; and (3) Stage 2: Reasoning-Enhanced Image-Text Alignment (Right), where visual features are projected into a frozen Mistral-7B foundation model fine-tuned via LoRA.}
     \label{fig:overall_architecture}
 \end{figure*}
 
 \subsection{Contribution}
-In this work, we present \textbf{ClimateToText (CTT)}, a framework designed to interpret meteorological data by bridging the gap between \textbf{meteorological images} and \textbf{natural language explanations}, the overall architecture of which is illustrated in Figure \ref{fig:overall_architecture}. We explore the feasibility of extracting explicit reasoning directly from images through the following contributions:
+In this work, we present \textbf{ClimateToText}, a framework designed to interpret meteorological data by bridging the gap between \textbf{meteorological images} and \textbf{natural language explanations}, the overall architecture of which is illustrated in Figure \ref{fig:overall_architecture}. We explore the feasibility of extracting explicit reasoning directly from images through the following contributions:
 
 \begin{itemize}
     \item \textbf{Variable-Aware Vision Encoder (Stage 1):} We tackle the issue of semantic ambiguity, where different weather variables share identical visual features. We implemented a Regularized Image AutoEncoder trained with Multi-Task Learning (MTL). By optimizing for both image reconstruction and variable classification, we encourage the encoder to distinguish the physical context of each map, resulting in discriminative visual representations.
