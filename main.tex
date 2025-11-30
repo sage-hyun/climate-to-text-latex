@@ -16,12 +16,18 @@
 
 % hyperref makes hyperlinks in the resulting PDF.
 \usepackage{hyperref}
+\makeatletter
+\let\saved@addcontentsline\addcontentsline % keep hyperref's version
+\makeatother
 
 % Attempt to make hyperref and algorithmic work together better:
 \newcommand{\theHalgorithm}{\arabic{algorithm}}
 
 % If accepted, instead use the following line for the camera-ready submission:
 \usepackage[accepted]{icml2019}
+\makeatletter
+\let\addcontentsline\saved@addcontentsline % restore for bookmarks/outline
+\makeatother
 
 % Footnote spacing: more room above, default spacing between notes
 \setlength{\skip\footins}{30pt}
@@ -33,7 +39,12 @@
 %   linkcolor=blue,
   citecolor=blue,
   urlcolor=blue
+  ,bookmarksopen=true
+  ,bookmarksopenlevel=3
+  ,bookmarksnumbered=true
+  ,bookmarksdepth=3
 }
+\setcounter{tocdepth}{2}
 
 % Global figure controls
 \newcommand{\reportfigwidth}{0.9\columnwidth}
