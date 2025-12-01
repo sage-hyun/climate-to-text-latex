@@ -512,7 +512,12 @@ the offending package(s), or layout-changing commands and try again.
 \ifx\icml@correspondencetext\@empty\else\icml@shouldprintnoticetrue\fi
 \ifnum\value{@affiliationcounter}>1 \icml@shouldprintnoticetrue\fi
 \ificml@shouldprintnotice
-{\let\thefootnote\relax\footnotetext{\hspace*{-\footnotesep}\ifdefined\isaccepted #1\fi%
+{% avoid empty hyperref anchor from an unnumbered footnote
+\let\thefootnote\relax
+\protected@edef\theHfootnote{\arabic{footnote}}
+\let\hyper@makecurrent\@gobbletwo
+\let\Hy@raisedlink\@gobble
+\footnotetext{\hspace*{-\footnotesep}\ifdefined\isaccepted #1\fi%
 \forloop{@affilnum}{1}{\value{@affilnum} < \value{@affiliationcounter}}{
 \textsuperscript{\arabic{@affilnum}}\ifcsname @affilname\the@affilnum\endcsname%
 \csname @affilname\the@affilnum\endcsname%
